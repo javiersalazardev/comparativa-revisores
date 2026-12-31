@@ -54,7 +54,7 @@ export class ServicioReservas {
     await this.almacen.eliminar(reserva.id)
   }
 
-  private async sala(id: string): Promise<Sala> {
+  async sala(id: string): Promise<Sala> {
     const sala = await this.almacen.sala(id)
     if (!sala) throw new ErrorApi(404, 'no_encontrada', 'La sala no existe')
     return sala
