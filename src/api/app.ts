@@ -16,6 +16,7 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
     const [recurso, id, subrecurso] = url.pathname.split('/').filter(Boolean)
     const ruta = `${peticion.method} ${recurso}`
 
+    if (ruta === 'POST sesiones' && !id) return json(autenticador.sesiones.abrir(usuario), 201)
     if (ruta === 'GET salas' && !id) return json({ salas: await servicio.salas() })
     if (ruta === 'GET salas' && id && subrecurso === 'reservas') {
       const reservas = await servicio.reservasDeSala(id)
