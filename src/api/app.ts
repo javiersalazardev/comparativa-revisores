@@ -1,6 +1,7 @@
 import type { Autenticador } from '../auth/autenticador'
 import { ErrorApi } from '../dominio/errores'
 import type { ServicioReservas } from '../dominio/servicio'
+import { csv } from './csv'
 import { leerObjeto, leerReserva } from './entrada'
 import { error, json, presentar } from './respuestas'
 
@@ -11,11 +12,15 @@ export interface Dependencias {
 
 export function crearApp({ servicio, autenticador }: Dependencias): (peticion: Request) => Promise<Response> {
   async function atender(peticion: Request): Promise<Response> {
-    const usuario = autenticador.autenticar(peticion)
     const url = new URL(peticion.url)
     const [recurso, id, subrecurso] = url.pathname.split('/').filter(Boolean)
     const ruta = `${peticion.method} ${recurso}`
 
+    if (ruta === 'GET salas' && id && subrecurso === 'reservas.csv') {
+      return csv(await servicio.reservasDeSala(id), id)
+    }
+
+    const usuario = autenticador.autenticar(peticion)
     if (ruta === 'GET salas' && !id) return json({ salas: await servicio.salas() })
     if (ruta === 'GET salas' && id && subrecurso === 'reservas') {
       const reservas = await servicio.reservasDeSala(id)
