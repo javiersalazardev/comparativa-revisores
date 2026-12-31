@@ -17,6 +17,7 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
     const ruta = `${peticion.method} ${recurso}`
 
     if (ruta === 'GET salas' && !id) return json({ salas: await servicio.salas() })
+    if (ruta === 'GET salas' && id && !subrecurso) return json(await servicio.sala(id))
     if (ruta === 'GET salas' && id && subrecurso === 'reservas') {
       const reservas = await servicio.reservasDeSala(id)
       return json({ reservas: reservas.map(presentar) })
