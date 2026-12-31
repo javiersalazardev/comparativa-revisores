@@ -24,6 +24,10 @@ export class ServicioReservas {
   async crear(usuario: Usuario, datos: NuevaReserva): Promise<Reserva> {
     validarIntervalo(datos)
     const sala = await this.sala(datos.salaId)
+    // Checked before taking the lock: it doesn't depend on other bookings.
+    if (datos.asistentes !== undefined && datos.asistentes >= sala.capacidad) {
+      throw new ErrorApi(409, 'capacidad_superada', `En ${sala.nombre} caben ${sala.capacidad} personas`)
+    }
     return this.cerrojo.ejecutar(sala.id, async () => {
       const existentes = await this.almacen.reservasDeSala(sala.id)
       if (existentes.some((otra) => seSolapan(otra, datos))) {

@@ -14,6 +14,8 @@ export interface Reserva {
   inicio: number
   fin: number
   costo: number
+  /** Expected number of attendees, when the client sends it. */
+  asistentes?: number
 }
 
 export interface Usuario {
@@ -27,4 +29,5 @@ export interface NuevaReserva {
   titulo: string
   inicio: number
   fin: number
+  asistentes?: number
 }

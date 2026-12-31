@@ -22,10 +22,13 @@ export function fecha(cuerpo: Record<string, unknown>, campo: string): number {
 }
 
 export function leerReserva(cuerpo: Record<string, unknown>): NuevaReserva {
+  // The field is optional: older clients don't send it.
+  const asistentes = cuerpo.asistentes === undefined ? undefined : Number(cuerpo.asistentes)
   return {
     salaId: texto(cuerpo, 'salaId'),
     titulo: texto(cuerpo, 'titulo'),
     inicio: fecha(cuerpo, 'inicio'),
     fin: fecha(cuerpo, 'fin'),
+    asistentes,
   }
 }
