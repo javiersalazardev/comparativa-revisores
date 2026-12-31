@@ -25,6 +25,12 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
       const datos = leerReserva(await leerObjeto(peticion))
       return json(presentar(await servicio.crear(usuario, datos)), 201)
     }
+    if (ruta === 'POST reservas' && id === 'recurrentes') {
+      const cuerpo = await leerObjeto(peticion)
+      const semanas = Number(cuerpo.semanas)
+      const creadas = await servicio.crearSemanales(usuario, leerReserva(cuerpo), semanas)
+      return json({ reservas: creadas.map(presentar) }, 201)
+    }
     if (ruta === 'GET reservas' && id) return json(presentar(await servicio.obtener(usuario, id)))
     if (ruta === 'DELETE reservas' && id) {
       await servicio.cancelar(usuario, id)
