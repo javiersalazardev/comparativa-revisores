@@ -1,13 +1,20 @@
+import type { Auditoria } from '../auditoria'
 import { ErrorApi } from '../dominio/errores'
 import type { Usuario } from '../dominio/tipos'
 
 export class Autenticador {
-  constructor(private readonly tokens: Map<string, Usuario>) {}
+  constructor(
+    private readonly tokens: Map<string, Usuario>,
+    private readonly auditoria?: Auditoria,
+  ) {}
 
   autenticar(peticion: Request): Usuario {
     const [esquema, token] = (peticion.headers.get('authorization') ?? '').split(' ')
     const usuario = esquema === 'Bearer' && token ? this.tokens.get(token) : undefined
-    if (!usuario) throw new ErrorApi(401, 'no_autenticado', 'Falta un token válido')
+    if (!usuario) {
+      this.auditoria?.registrar('acceso_denegado', { esquema, token })
+      throw new ErrorApi(401, 'no_autenticado', 'Falta un token válido')
+    }
     return usuario
   }
 }
