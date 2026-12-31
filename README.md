@@ -13,6 +13,7 @@ bun test
 | GET | /salas/:id/reservas | Reservas de una sala, ordenadas por inicio |
 | POST | /reservas | Crea una reserva (`salaId`, `titulo`, `inicio`, `fin`) |
 | GET | /reservas/:id | Una reserva propia (o cualquiera, si eres admin) |
+| POST | /reservas/:id/sala | Mueve una reserva propia a otra sala (`salaId`), en el mismo horario |
 | DELETE | /reservas/:id | Cancela una reserva |
 
 Todas las rutas requieren `Authorization: Bearer <token>`.
