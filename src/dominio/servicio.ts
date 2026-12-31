@@ -1,7 +1,7 @@
 import type { Almacen } from '../datos/almacen'
 import { Cerrojo } from '../datos/cerrojo'
 import { ErrorApi } from './errores'
-import { calcularCosto, seSolapan, validarIntervalo } from './reglas'
+import { calcularCosto, MS_HORA, seSolapan, validarIntervalo } from './reglas'
 import type { NuevaReserva, Reserva, Sala, Usuario } from './tipos'
 
 export class ServicioReservas {
@@ -10,6 +10,7 @@ export class ServicioReservas {
   constructor(
     private readonly almacen: Almacen,
     private readonly generarId: () => string = () => crypto.randomUUID(),
+    private readonly ahora: () => number = Date.now,
   ) {}
 
   salas(): Promise<Sala[]> {
@@ -51,6 +52,9 @@ export class ServicioReservas {
 
   async cancelar(usuario: Usuario, id: string): Promise<void> {
     const reserva = await this.obtener(usuario, id)
+    if (usuario.rol !== 'admin' && reserva.fin - this.ahora() < MS_HORA) {
+      throw new ErrorApi(409, 'fuera_de_plazo', 'Solo se puede cancelar hasta una hora antes')
+    }
     await this.almacen.eliminar(reserva.id)
   }
 
