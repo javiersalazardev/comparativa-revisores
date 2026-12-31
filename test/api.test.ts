@@ -35,8 +35,8 @@ describe('API de reservas', () => {
     const { pedir } = montar()
     await pedir('POST', '/reservas', 'ana', reserva('12:00', '13:00'))
     await pedir('POST', '/reservas', 'ana', reserva('09:00', '10:00'))
-    const cuerpo = (await (await pedir('GET', '/salas/roble/reservas')).json()) as { reservas: { id: string }[] }
-    expect(cuerpo.reservas.map((r) => r.id)).toEqual(['r2', 'r1'])
+    const cuerpo = (await (await pedir('GET', '/salas/roble/reservas')).json()) as { datos: { id: string }[] }
+    expect(cuerpo.datos.map((r) => r.id)).toEqual(['r2', 'r1'])
   })
 
   test('solo el dueño o un admin ven y cancelan una reserva', async () => {
