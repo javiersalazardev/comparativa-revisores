@@ -20,6 +20,10 @@ export class Almacen {
       .sort((a, b) => a.inicio - b.inicio)
   }
 
+  async reservasDeUsuario(usuarioId: string): Promise<Reserva[]> {
+    return [...this.reservas.values()].filter((reserva) => reserva.usuarioId === usuarioId)
+  }
+
   async reserva(id: string): Promise<Reserva | undefined> {
     return this.reservas.get(id)
   }
