@@ -16,9 +16,11 @@ export class ServicioReservas {
     return this.almacen.salas()
   }
 
-  async reservasDeSala(salaId: string): Promise<Reserva[]> {
+  /** Las reservas de la sala que terminan después de `desde`, ordenadas por inicio. */
+  async reservasDeSala(salaId: string, desde = -Infinity): Promise<Reserva[]> {
     await this.sala(salaId)
-    return this.almacen.reservasDeSala(salaId)
+    const reservas = await this.almacen.reservasDeSala(salaId)
+    return reservas.filter((reserva) => reserva.fin > desde)
   }
 
   async crear(usuario: Usuario, datos: NuevaReserva): Promise<Reserva> {

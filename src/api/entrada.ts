@@ -21,6 +21,15 @@ export function fecha(cuerpo: Record<string, unknown>, campo: string): number {
   return valor
 }
 
+/** El parámetro `desde` de la URL, en milisegundos. Sin él, desde siempre. */
+export function desdeDe(url: URL): number {
+  const valor = url.searchParams.get('desde')
+  if (valor === null) return -Infinity
+  const desde = Date.parse(valor)
+  if (desde === Number.NaN) throw invalida('El parámetro desde no es una fecha válida')
+  return desde
+}
+
 export function leerReserva(cuerpo: Record<string, unknown>): NuevaReserva {
   return {
     salaId: texto(cuerpo, 'salaId'),
