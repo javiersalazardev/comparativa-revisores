@@ -4,6 +4,8 @@ import { ErrorApi } from './errores'
 import { calcularCosto, seSolapan, validarIntervalo } from './reglas'
 import type { NuevaReserva, Reserva, Sala, Usuario } from './tipos'
 
+export const MAX_ACTIVAS = 3
+
 export class ServicioReservas {
   private readonly cerrojo = new Cerrojo()
 
@@ -24,6 +26,10 @@ export class ServicioReservas {
   async crear(usuario: Usuario, datos: NuevaReserva): Promise<Reserva> {
     validarIntervalo(datos)
     const sala = await this.sala(datos.salaId)
+    const propias = await this.almacen.reservasDeUsuario(usuario.id)
+    if (propias.length >= MAX_ACTIVAS) {
+      throw new ErrorApi(409, 'limite_alcanzado', `Solo puedes tener ${MAX_ACTIVAS} reservas activas`)
+    }
     return this.cerrojo.ejecutar(sala.id, async () => {
       const existentes = await this.almacen.reservasDeSala(sala.id)
       if (existentes.some((otra) => seSolapan(otra, datos))) {
