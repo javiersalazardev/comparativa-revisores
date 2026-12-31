@@ -1,7 +1,7 @@
 import type { Autenticador } from '../auth/autenticador'
 import { ErrorApi } from '../dominio/errores'
 import type { ServicioReservas } from '../dominio/servicio'
-import { leerObjeto, leerReserva } from './entrada'
+import { leerObjeto, leerReserva, texto } from './entrada'
 import { error, json, presentar } from './respuestas'
 
 export interface Dependencias {
@@ -24,6 +24,10 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
     if (ruta === 'POST reservas' && !id) {
       const datos = leerReserva(await leerObjeto(peticion))
       return json(presentar(await servicio.crear(usuario, datos)), 201)
+    }
+    if (ruta === 'POST reservas' && id && subrecurso === 'sala') {
+      const salaId = texto(await leerObjeto(peticion), 'salaId')
+      return json(presentar(await servicio.cambiarDeSala(usuario, id, salaId)))
     }
     if (ruta === 'GET reservas' && id) return json(presentar(await servicio.obtener(usuario, id)))
     if (ruta === 'DELETE reservas' && id) {
