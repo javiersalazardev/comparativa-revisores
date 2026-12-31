@@ -21,6 +21,11 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
       const reservas = await servicio.reservasDeSala(id)
       return json({ reservas: reservas.map(presentar) })
     }
+    if (ruta === 'GET reservas' && !id) {
+      const soloFuturas = url.searchParams.get('soloFuturas') === 'true'
+      const propias = await servicio.reservasDe(usuario, soloFuturas ? Date.now() : -Infinity)
+      return json({ reservas: propias.map(presentar) })
+    }
     if (ruta === 'POST reservas' && !id) {
       const datos = leerReserva(await leerObjeto(peticion))
       return json(presentar(await servicio.crear(usuario, datos)), 201)
