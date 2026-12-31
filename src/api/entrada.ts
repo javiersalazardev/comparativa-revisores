@@ -21,10 +21,18 @@ export function fecha(cuerpo: Record<string, unknown>, campo: string): number {
   return valor
 }
 
+export const MAX_TITULO = 120
+
+function titulo(cuerpo: Record<string, unknown>): string {
+  const valor = texto(cuerpo, 'titulo')
+  if ([...valor].length > MAX_TITULO) throw invalida(`El título admite como máximo ${MAX_TITULO} caracteres`)
+  return valor
+}
+
 export function leerReserva(cuerpo: Record<string, unknown>): NuevaReserva {
   return {
     salaId: texto(cuerpo, 'salaId'),
-    titulo: texto(cuerpo, 'titulo'),
+    titulo: titulo(cuerpo),
     inicio: fecha(cuerpo, 'inicio'),
     fin: fecha(cuerpo, 'fin'),
   }

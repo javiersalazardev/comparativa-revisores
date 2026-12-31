@@ -11,7 +11,7 @@ bun test
 | --- | --- | --- |
 | GET | /salas | Salas disponibles |
 | GET | /salas/:id/reservas | Reservas de una sala, ordenadas por inicio |
-| POST | /reservas | Crea una reserva (`salaId`, `titulo`, `inicio`, `fin`) |
+| POST | /reservas | Crea una reserva (`salaId`, `titulo` de hasta 120 caracteres, `inicio`, `fin`) |
 | GET | /reservas/:id | Una reserva propia (o cualquiera, si eres admin) |
 | DELETE | /reservas/:id | Cancela una reserva |
 
