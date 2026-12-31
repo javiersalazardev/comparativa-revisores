@@ -1,7 +1,7 @@
 import type { Autenticador } from '../auth/autenticador'
 import { ErrorApi } from '../dominio/errores'
 import type { ServicioReservas } from '../dominio/servicio'
-import { leerObjeto, leerReserva } from './entrada'
+import { fecha, leerObjeto, leerReserva } from './entrada'
 import { error, json, presentar } from './respuestas'
 
 export interface Dependencias {
@@ -26,6 +26,11 @@ export function crearApp({ servicio, autenticador }: Dependencias): (peticion: R
       return json(presentar(await servicio.crear(usuario, datos)), 201)
     }
     if (ruta === 'GET reservas' && id) return json(presentar(await servicio.obtener(usuario, id)))
+    if (ruta === 'PATCH reservas' && id) {
+      const cuerpo = await leerObjeto(peticion)
+      const horario = { inicio: fecha(cuerpo, 'inicio'), fin: fecha(cuerpo, 'fin') }
+      return json(presentar(await servicio.reprogramar(id, horario)))
+    }
     if (ruta === 'DELETE reservas' && id) {
       await servicio.cancelar(usuario, id)
       return new Response(null, { status: 204 })

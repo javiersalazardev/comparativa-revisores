@@ -40,6 +40,22 @@ export class ServicioReservas {
     })
   }
 
+  async reprogramar(id: string, horario: Pick<NuevaReserva, 'inicio' | 'fin'>): Promise<Reserva> {
+    validarIntervalo(horario)
+    const reserva = await this.almacen.reserva(id)
+    if (!reserva) throw new ErrorApi(404, 'no_encontrada', 'La reserva no existe')
+    return this.cerrojo.ejecutar(reserva.salaId, async () => {
+      const existentes = await this.almacen.reservasDeSala(reserva.salaId)
+      if (existentes.some((otra) => seSolapan(otra, horario))) {
+        throw new ErrorApi(409, 'sala_ocupada', 'La sala ya está reservada en ese horario')
+      }
+
+      const actualizada: Reserva = { ...reserva, inicio: horario.inicio, fin: horario.fin }
+      await this.almacen.guardar(actualizada)
+      return actualizada
+    })
+  }
+
   async obtener(usuario: Usuario, id: string): Promise<Reserva> {
     const reserva = await this.almacen.reserva(id)
     if (!reserva) throw new ErrorApi(404, 'no_encontrada', 'La reserva no existe')
