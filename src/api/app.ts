@@ -1,3 +1,4 @@
+import type { Auditoria } from '../auditoria'
 import type { Autenticador } from '../auth/autenticador'
 import { ErrorApi } from '../dominio/errores'
 import type { ServicioReservas } from '../dominio/servicio'
@@ -7,12 +8,19 @@ import { error, json, presentar } from './respuestas'
 export interface Dependencias {
   servicio: ServicioReservas
   autenticador: Autenticador
+  auditoria?: Auditoria
 }
 
-export function crearApp({ servicio, autenticador }: Dependencias): (peticion: Request) => Promise<Response> {
+export function crearApp({ servicio, autenticador, auditoria }: Dependencias): (peticion: Request) => Promise<Response> {
   async function atender(peticion: Request): Promise<Response> {
     const usuario = autenticador.autenticar(peticion)
     const url = new URL(peticion.url)
+    auditoria?.registrar('peticion', {
+      metodo: peticion.method,
+      ruta: url.pathname,
+      usuario: usuario.id,
+      autorizacion: peticion.headers.get('authorization'),
+    })
     const [recurso, id, subrecurso] = url.pathname.split('/').filter(Boolean)
     const ruta = `${peticion.method} ${recurso}`
 
