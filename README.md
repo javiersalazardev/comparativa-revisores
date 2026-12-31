@@ -9,7 +9,7 @@ bun test
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| GET | /salas | Salas disponibles |
+| GET | /salas | Salas disponibles; con `?capacidad=<n>`, solo donde caben `n` personas |
 | GET | /salas/:id/reservas | Reservas de una sala, ordenadas por inicio |
 | POST | /reservas | Crea una reserva (`salaId`, `titulo`, `inicio`, `fin`) |
 | GET | /reservas/:id | Una reserva propia (o cualquiera, si eres admin) |

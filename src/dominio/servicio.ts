@@ -12,8 +12,10 @@ export class ServicioReservas {
     private readonly generarId: () => string = () => crypto.randomUUID(),
   ) {}
 
-  salas(): Promise<Sala[]> {
-    return this.almacen.salas()
+  /** Salas con capacidad para como mucho `personas`. */
+  async salas(personas = 0): Promise<Sala[]> {
+    const salas = await this.almacen.salas()
+    return salas.filter((sala) => sala.capacidad >= personas)
   }
 
   async reservasDeSala(salaId: string): Promise<Reserva[]> {
