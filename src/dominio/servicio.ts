@@ -1,3 +1,4 @@
+import { Notificador } from '../avisos/notificador'
 import type { Almacen } from '../datos/almacen'
 import { Cerrojo } from '../datos/cerrojo'
 import { ErrorApi } from './errores'
@@ -10,6 +11,7 @@ export class ServicioReservas {
   constructor(
     private readonly almacen: Almacen,
     private readonly generarId: () => string = () => crypto.randomUUID(),
+    private readonly notificador: Notificador = new Notificador([]),
   ) {}
 
   salas(): Promise<Sala[]> {
@@ -36,6 +38,7 @@ export class ServicioReservas {
         costo: calcularCosto(sala.precioHora, datos),
       }
       await this.almacen.guardar(reserva)
+      await this.notificador.avisar({ tipo: 'creada', reserva })
       return reserva
     })
   }
@@ -52,6 +55,7 @@ export class ServicioReservas {
   async cancelar(usuario: Usuario, id: string): Promise<void> {
     const reserva = await this.obtener(usuario, id)
     await this.almacen.eliminar(reserva.id)
+    this.notificador.avisar({ tipo: 'cancelada', reserva })
   }
 
   private async sala(id: string): Promise<Sala> {
