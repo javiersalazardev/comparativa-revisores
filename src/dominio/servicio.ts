@@ -1,8 +1,10 @@
 import type { Almacen } from '../datos/almacen'
 import { Cerrojo } from '../datos/cerrojo'
 import { ErrorApi } from './errores'
-import { calcularCosto, seSolapan, validarIntervalo } from './reglas'
+import { calcularCosto, MS_HORA, seSolapan, validarIntervalo } from './reglas'
 import type { NuevaReserva, Reserva, Sala, Usuario } from './tipos'
+
+const MS_SEMANA = 7 * 24 * MS_HORA
 
 export class ServicioReservas {
   private readonly cerrojo = new Cerrojo()
@@ -38,6 +40,16 @@ export class ServicioReservas {
       await this.almacen.guardar(reserva)
       return reserva
     })
+  }
+
+  async crearSemanales(usuario: Usuario, datos: NuevaReserva, semanas: number): Promise<Reserva[]> {
+    const creadas: Reserva[] = []
+    for (let semana = 0; semana < semanas; semana++) {
+      const desfase = semana * MS_SEMANA
+      const turno = { ...datos, inicio: datos.inicio + desfase, fin: datos.fin + desfase }
+      creadas.push(await this.crear(usuario, turno))
+    }
+    return creadas
   }
 
   async obtener(usuario: Usuario, id: string): Promise<Reserva> {
