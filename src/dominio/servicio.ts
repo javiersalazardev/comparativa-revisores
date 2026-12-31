@@ -21,6 +21,12 @@ export class ServicioReservas {
     return this.almacen.reservasDeSala(salaId)
   }
 
+  /** Las reservas de `usuario` que terminan después de `desde`, de todas las salas y ordenadas por inicio. */
+  async reservasDe(usuario: Usuario, desde = -Infinity): Promise<Reserva[]> {
+    const propias = await this.almacen.reservasDeUsuario(usuario.id)
+    return propias.filter((reserva) => reserva.fin > desde)
+  }
+
   async crear(usuario: Usuario, datos: NuevaReserva): Promise<Reserva> {
     validarIntervalo(datos)
     const sala = await this.sala(datos.salaId)

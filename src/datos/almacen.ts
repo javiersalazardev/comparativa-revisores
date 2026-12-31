@@ -15,9 +15,11 @@ export class Almacen {
   }
 
   async reservasDeSala(salaId: string): Promise<Reserva[]> {
-    return [...this.reservas.values()]
-      .filter((reserva) => reserva.salaId === salaId)
-      .sort((a, b) => a.inicio - b.inicio)
+    return this.ordenadas((reserva) => reserva.salaId === salaId)
+  }
+
+  async reservasDeUsuario(usuarioId: string): Promise<Reserva[]> {
+    return this.ordenadas((reserva) => reserva.usuarioId === usuarioId)
   }
 
   async reserva(id: string): Promise<Reserva | undefined> {
@@ -30,5 +32,9 @@ export class Almacen {
 
   async eliminar(id: string): Promise<void> {
     this.reservas.delete(id)
+  }
+
+  private ordenadas(filtro: (reserva: Reserva) => boolean): Reserva[] {
+    return [...this.reservas.values()].filter(filtro).sort((a, b) => a.inicio - b.inicio)
   }
 }
